@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tasks</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 20px auto; }
+        .task { border: 1px solid #ccc; padding: 10px; margin: 10px 0; display: flex; justify-content: space-between; }
+        .completed { text-decoration: line-through; color: gray; }
+    </style>
+</head>
+<body>
+    <h1>Task Manager</h1>
+    <input type="text" id="title" placeholder="New task title...">
+    <button onclick="addTask()">Add</button>
+    <div id="taskList"></div>
+
+    <script>
+        async function loadTasks() {
+            const res = await fetch('/api/tasks');
+            const tasks = await res.json();
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            tasks.forEach(t => {
+                list.innerHTML += `
+                    <div class="task">
+                        <span class="${t.status === 'completed' ? 'completed' : ''}">${t.title}</span>
+                        <button onclick="deleteTask(${t.id})">Delete</button>
+                    </div>`;
+            });
+        }
+
+        async function addTask() {
+            const title = document.getElementById('title').value;
+            await fetch('/api/tasks', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({title: title})
+            });
+            document.getElementById('title').value = '';
+            loadTasks();
+        }
+
+        async function deleteTask(id) {
+            await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+            loadTasks();
+        }
+
+        loadTasks();
+    </script>
+</body>
+</html>
